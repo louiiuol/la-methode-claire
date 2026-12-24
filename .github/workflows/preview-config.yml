@@ -18,7 +18,7 @@ jobs:
           cache: npm
       - run: npm run test:build-target
       - run: npm ci --no-audit --no-fund
-      - name: Build preview without access to production
+      - name: Build Vercel preview without access to production
         run: |
           VERCEL=1 VERCEL_ENV=preview LMC_PREVIEW_API_URL=https://fixture.example.ts.net:8443/api npm run build
           grep -rlF 'https://fixture.example.ts.net:8443/api' dist/lmc-ui/browser --include='*.js'
@@ -26,7 +26,15 @@ jobs:
             echo 'Production API found in preview build'
             exit 1
           fi
+      - name: Build Netlify deploy preview without access to production
+        run: |
+          NETLIFY=true CONTEXT=deploy-preview LMC_PREVIEW_API_URL=https://fixture.example.ts.net:8443/api npm run build
+          grep -rlF 'https://fixture.example.ts.net:8443/api' dist/lmc-ui/browser --include='*.js'
+          if grep -rlF 'https://lmc.louiiuol.dev/api' dist/lmc-ui/browser --include='*.js'; then
+            echo 'Production API found in Netlify preview build'
+            exit 1
+          fi
       - name: Build production with unchanged API reference
         run: |
-          VERCEL=1 VERCEL_ENV=production npm run build
+          NETLIFY=true CONTEXT=production npm run build
           grep -rlF 'https://lmc.louiiuol.dev/api' dist/lmc-ui/browser --include='*.js'

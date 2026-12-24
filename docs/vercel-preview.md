@@ -1,24 +1,30 @@
-# Preview Vercel / API staging
+# Déploiements preview Netlify / Vercel et API staging
 
-Configure the Vercel project to execute npm run build (vercel.json provides a
-repository default; verify dashboard overrides). Enable exposed system
-environment variables; VERCEL_ENV selects the build target.
+Le dépôt reçoit actuellement des Deploy Previews Netlify. Les deux fournisseurs
+sont supportés (Netlify CONTEXT et Vercel VERCEL_ENV), sans modifier les domaines
+ou paramètres des déploiements réels.
 
-- Local: npm start uses localhost:3333/api, unchanged.
-- Preview: add public build variable LMC_PREVIEW_API_URL **Preview only**, with
-  the dedicated HTTPS API from the Tailscale VPS (for example
-  https://vps.example.ts.net:8443/api). The browser must be connected to the VPN.
-  Missing or invalid preview URL fails the build, never falls back to production.
-- Production: unchanged https://lmc.louiiuol.dev/api. The preview variable cannot
-  override this target.
+- Local : npm start utilise localhost:3333/api, inchangé.
+- Netlify Deploy Preview et Branch Deploy (y compris Preview Server) : définir
+  la variable publique de build LMC_PREVIEW_API_URL uniquement dans les contextes
+  Deploy Previews / Branch deploys concernés. Le fichier netlify.toml utilise
+  npm run build, sans modifier le dossier de publication. Vérifier les réglages
+  existants de déploiement dans Netlify.
+- Vercel Preview si utilisé : même variable uniquement dans Preview. vercel.json
+  fournit npm run build comme commande par défaut. Activer les variables système.
+- Utiliser l'URL HTTPS staging réelle (exemple fictif :
+  https://vps.example.ts.net:8443/api). Le navigateur doit être connecté au VPN.
+  URL absente, invalide ou contexte inconnu : le build échoue, sans fallback prod.
+- Production (les deux fournisseurs) : https://lmc.louiiuol.dev/api, inchangé.
+  La variable preview ne peut pas remplacer cette URL.
+- Netlify Dev / Vercel Development : configuration Angular development.
 
-No database or secret value is embedded. The API URL is public client-side
-configuration, not credentials. The preview config is generated for the build
-and deleted afterward; Angular production optimization and hash routing stay
-enabled. Verify effective Vercel preview and browser network requests after the
-actual private HTTPS endpoint is set; no production Vercel settings changed
-automatically here. The CI builds a synthetic preview and production bundle
-and checks that each contains the intended API, with no network request to it.
+Aucune clé ni secret n'est intégré au front. Le fichier Angular preview généré
+est nettoyé après le build ; optimisation et hash routing préservés.
+La CI construit de vrais bundles preview Vercel et Netlify avec une URL fictive,
+vérifie l'absence de prod, puis valide la configuration de production Netlify.
+Ne pas utiliser les anciennes previews déjà déployées avant la correction.
+Une nouvelle preview réelle ne doit être testée qu'après la configuration de
+l'URL HTTPS du VPS. La promotion de version prod est un chantier distinct.
 
-Production release coordination (Vercel promotion versus API digest) is
-separate and not activated in this PR.
+Docs : https://docs.netlify.com/build/configure-builds/environment-variables/
