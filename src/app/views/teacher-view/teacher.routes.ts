@@ -1,5 +1,5 @@
-import {Routes} from '@angular/router';
-import {TeacherView} from './teacher.view';
+import { Routes } from '@angular/router';
+import { TeacherView } from './teacher.view';
 
 /**
  * Views for authenticated users.
@@ -14,6 +14,13 @@ export const TEACHER_ROUTES: Routes = [
 				pathMatch: 'full',
 				loadComponent: () =>
 					import('./pages/dashboard/dashboard.page').then(m => m.DashboardPage),
+			},
+			{
+				path: 'subscription',
+				loadComponent: () =>
+					import('./pages/subscription/subscription.page').then(
+						m => m.SubscriptionPage
+					),
 			},
 			{
 				path: 'profile',

@@ -34,12 +34,18 @@ import { CourseViewDto } from '../../types/course-view.dto';
 			@for (lesson of lessons(); track lesson) {
 				<button
 					class="flex justify-center items-center !border-current bg-texture snap-start border rounded-full w-12 h-12 leading-none select-none shrink-0"
+					[attr.aria-label]="
+						'Semaine ' +
+						(lesson.order + 1) +
+						(isLocked(lesson.order) ? ', verrouillée' : '')
+					"
 					[class]="{
 						'font-bold': lesson.order === currentLessonIndex(),
 						'opacity-30': loading(),
 						'cursor-wait': loading(),
 					}"
 					[id]="'course-' + lesson.order"
+					[matTooltip]="isLocked(lesson.order) ? 'Pass nécessaire' : ''"
 					[style]="
 						'color:' +
 						(lesson.order === currentLessonIndex() ? 'white' : lesson.color) +
@@ -54,6 +60,9 @@ import { CourseViewDto } from '../../types/course-view.dto';
 							setCurrentLesson(lesson.order)
 					">
 					<div class="flex justify-center items-center w-6 h-6 text-xl">
+						@if (isLocked(lesson.order)) {
+							<mat-icon class="!text-xs !w-4 !h-4">lock</mat-icon>
+						}
 						{{ (lesson.order + 1).toFixed() }}
 					</div>
 				</button>
@@ -81,6 +90,11 @@ export class ProgressBarComponent {
 
 	readonly currentLessonIndex = model.required<number>();
 	readonly loading = model.required<boolean>();
+	readonly lockedFrom = input<number | null>(null);
+	protected isLocked(index: number) {
+		const from = this.lockedFrom();
+		return from !== null && index >= from;
+	}
 
 	readonly selectedLesson = output<number>();
 
@@ -120,6 +134,11 @@ export class ProgressBarComponent {
 
 	protected setCurrentLesson(index: number) {
 		if (!this.loading()) {
+			// Clicking a locked week is a preview, not a change to saved progression.
+			if (this.isLocked(index)) {
+				this.selectedLesson.emit(index);
+				return;
+			}
 			const reload = index == this.currentLessonIndex();
 			this.loading.set(reload);
 			this.library
