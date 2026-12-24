@@ -1,0 +1,30 @@
+name: Freemium browser smoke test
+on:
+  pull_request:
+    branches: [ng-update, main]
+    paths:
+      - 'src/**'
+      - 'package*.json'
+      - 'angular.json'
+      - 'test/freemium-browser.cjs'
+      - '.github/workflows/freemium-browser.yml'
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npm run build
+        env:
+          NG_CLI_ANALYTICS: 'false'
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:freemium
