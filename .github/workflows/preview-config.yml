@@ -1,0 +1,32 @@
+name: Preview API configuration
+on:
+  pull_request:
+  push:
+    branches: [main, ng-update]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm run test:build-target
+      - run: npm ci --no-audit --no-fund
+      - name: Build preview without access to production
+        run: |
+          VERCEL=1 VERCEL_ENV=preview LMC_PREVIEW_API_URL=https://fixture.example.ts.net:8443/api npm run build
+          grep -rlF 'https://fixture.example.ts.net:8443/api' dist/lmc-ui/browser --include='*.js'
+          if grep -rlF 'https://lmc.louiiuol.dev/api' dist/lmc-ui/browser --include='*.js'; then
+            echo 'Production API found in preview build'
+            exit 1
+          fi
+      - name: Build production with unchanged API reference
+        run: |
+          VERCEL=1 VERCEL_ENV=production npm run build
+          grep -rlF 'https://lmc.louiiuol.dev/api' dist/lmc-ui/browser --include='*.js'

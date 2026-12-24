@@ -5,7 +5,8 @@
   "scripts": {
     "ng": "ng",
     "start": "ng serve",
-    "build": "ng build --configuration=production",
+    "build": "node scripts/build.mjs",
+    "test:build-target": "node --test scripts/build-target.test.mjs",
     "watch": "ng build --watch --configuration development",
     "test": "ng test"
   },
