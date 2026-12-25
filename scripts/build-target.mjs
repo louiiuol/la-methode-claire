@@ -8,21 +8,12 @@ const NETLIFY_CONTEXT = {
 };
 
 function resolveHostingTarget(env) {
-  const netlify = Boolean(env.NETLIFY || env.NETLIFY_PREVIEW_SERVER);
-  const vercel = Boolean(env.VERCEL || env.VERCEL_ENV);
-  if (netlify && vercel) throw new Error('Conflicting hosting environments');
-  if (netlify) {
+  if (env.NETLIFY || env.NETLIFY_PREVIEW_SERVER) {
     if (env.NETLIFY_PREVIEW_SERVER) return 'preview';
     if (!Object.hasOwn(NETLIFY_CONTEXT, env.CONTEXT)) {
       throw new Error('Unknown or missing Netlify CONTEXT: cannot safely choose API environment');
     }
     return NETLIFY_CONTEXT[env.CONTEXT];
-  }
-  if (vercel) {
-    if (!['production', 'development', 'preview'].includes(env.VERCEL_ENV)) {
-      throw new Error('Unknown or missing VERCEL_ENV: cannot safely choose API environment');
-    }
-    return env.VERCEL_ENV;
   }
   // Existing explicit local production build; development still uses npm start.
   return 'production';
