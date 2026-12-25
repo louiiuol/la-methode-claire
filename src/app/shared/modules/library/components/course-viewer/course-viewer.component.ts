@@ -83,7 +83,7 @@ export class CourseViewerComponent {
 		console.log(course);
 		const filesAvailable = [];
 		for (let prop in course)
-			if (isBoolean(course[prop]) && !!course[prop])
+			if (this.MEDIA_FILE_NAMES[prop] && isBoolean(course[prop]) && !!course[prop])
 				filesAvailable.push({
 					name: this.MEDIA_FILE_NAMES[prop].name,
 					path: this.MEDIA_FILE_NAMES[prop].fileName,

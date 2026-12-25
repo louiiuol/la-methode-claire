@@ -8,7 +8,8 @@
     "build": "node scripts/build.mjs",
     "test:build-target": "node --test scripts/build-target.test.mjs",
     "watch": "ng build --watch --configuration development",
-    "test": "ng test"
+    "test": "ng test",
+    "test:freemium": "node test/freemium-browser.cjs"
   },
   "private": true,
   "dependencies": {
@@ -53,6 +54,7 @@
     "karma-coverage": "~2.2.0",
     "karma-jasmine": "~5.1.0",
     "karma-jasmine-html-reporter": "~2.0.0",
+    "playwright": "1.62.1",
     "prettier": "^3.1.0",
     "prettier-plugin-tailwindcss": "^0.4.1",
     "typescript": "~5.9.3",
