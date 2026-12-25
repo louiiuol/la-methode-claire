@@ -44,3 +44,15 @@ export function resolveBuildTarget(env) {
   }
   return {configuration: 'production,preview', apiUrl: url.origin + '/api'};
 }
+
+export function buildArguments(target, forwarded = []) {
+  // Angular accepts -c, --configuration and grouped short flags. The hosting
+  // target alone chooses the configuration; other build options pass through.
+  const overridesConfiguration = forwarded.some(arg =>
+    /^--(?:no-)?configuration(?:=|$)/.test(arg) || /^-[^-\s=]*c/.test(arg)
+  );
+  if (overridesConfiguration) {
+    throw new Error('Do not pass --configuration or -c: the hosting target selects it');
+  }
+  return ['build', '--configuration=' + target.configuration, ...forwarded];
+}

@@ -1,6 +1,6 @@
 import {describe, it} from 'node:test';
 import assert from 'node:assert/strict';
-import {resolveBuildTarget} from './build-target.mjs';
+import {buildArguments, resolveBuildTarget} from './build-target.mjs';
 
 describe('Vercel API target', () => {
   it('keeps existing production and local development configurations', () => {
@@ -43,5 +43,21 @@ describe('Netlify deployment contexts', () => {
     assert.throws(() => resolveBuildTarget({NETLIFY:'true'}));
     assert.throws(() => resolveBuildTarget({NETLIFY:'true', CONTEXT:'unknown'}));
     assert.throws(() => resolveBuildTarget({NETLIFY:'true', CONTEXT:'deploy-preview',VERCEL_ENV:'production'}));
+  });
+});
+
+describe('Angular build arguments', () => {
+  const target = {configuration: 'production,preview'};
+  it('forwards additional build options without losing the selected target', () => {
+    assert.deepEqual(buildArguments(target, ['--base-href=/fixture/', '--output-path', 'dist/example']),
+      ['build', '--configuration=production,preview', '--base-href=/fixture/', '--output-path', 'dist/example']);
+    assert.deepEqual(buildArguments({configuration:'production'}), ['build', '--configuration=production']);
+  });
+  it('rejects attempts to override the selected configuration', () => {
+    for (const args of [['--configuration=production'], ['--configuration', 'production'],
+      ['-c', 'production'], ['-c=production'], ['-cproduction'], ['-wc', 'production'],
+      ['--no-configuration']]) {
+      assert.throws(() => buildArguments(target, args), /hosting target selects it/);
+    }
   });
 });

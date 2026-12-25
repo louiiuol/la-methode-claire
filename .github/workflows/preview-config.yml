@@ -28,12 +28,20 @@ jobs:
           fi
       - name: Build Netlify deploy preview without access to production
         run: |
-          NETLIFY=true CONTEXT=deploy-preview LMC_PREVIEW_API_URL=https://fixture.example.ts.net:8443/api npm run build
+          NETLIFY=true CONTEXT=deploy-preview LMC_PREVIEW_API_URL=https://fixture.example.ts.net:8443/api npm run build -- --base-href=/fixture/
+          grep -F '<base href="/fixture/"' dist/lmc-ui/browser/index.html
           grep -rlF 'https://fixture.example.ts.net:8443/api' dist/lmc-ui/browser --include='*.js'
           if grep -rlF 'https://lmc.louiiuol.dev/api' dist/lmc-ui/browser --include='*.js'; then
             echo 'Production API found in Netlify preview build'
             exit 1
           fi
+      - name: Reject overriding the preview configuration
+        run: |
+          if NETLIFY=true CONTEXT=deploy-preview LMC_PREVIEW_API_URL=https://fixture.example.ts.net:8443/api npm run build -- --configuration=production; then
+            echo 'Unexpectedly accepted a configuration override'
+            exit 1
+          fi
+          test ! -f src/environments/environment.preview.ts
       - name: Build production with unchanged API reference
         run: |
           NETLIFY=true CONTEXT=production npm run build
