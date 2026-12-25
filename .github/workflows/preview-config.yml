@@ -1,0 +1,52 @@
+name: Preview API configuration
+on:
+  pull_request:
+  push:
+    branches: [main, ng-update]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm run test:build-target
+      - run: npm ci --no-audit --no-fund
+      - name: Build Netlify branch deploy without access to production
+        run: |
+          NETLIFY=true CONTEXT=branch-deploy LMC_PREVIEW_API_URL=https://fixture.example.ts.net:8443/api npm run build
+          grep -rlF 'https://fixture.example.ts.net:8443/api' dist/lmc-ui/browser --include='*.js'
+          if grep -rlF 'https://lmc.louiiuol.dev/api' dist/lmc-ui/browser --include='*.js'; then
+            echo 'Production API found in preview build'
+            exit 1
+          fi
+      - name: Build Netlify deploy preview without access to production
+        run: |
+          NETLIFY=true CONTEXT=deploy-preview LMC_PREVIEW_API_URL=https://fixture.example.ts.net:8443/api npm run build -- --base-href=/fixture/
+          grep -F '<base href="/fixture/"' dist/lmc-ui/browser/index.html
+          grep -rlF 'https://fixture.example.ts.net:8443/api' dist/lmc-ui/browser --include='*.js'
+          if grep -rlF 'https://lmc.louiiuol.dev/api' dist/lmc-ui/browser --include='*.js'; then
+            echo 'Production API found in Netlify preview build'
+            exit 1
+          fi
+      - name: Reject overriding the preview configuration
+        run: |
+          if NETLIFY=true CONTEXT=deploy-preview LMC_PREVIEW_API_URL=https://fixture.example.ts.net:8443/api npm run build -- --configuration=production; then
+            echo 'Unexpectedly accepted a configuration override'
+            exit 1
+          fi
+          test ! -f src/environments/environment.preview.ts
+      - name: Build production with unchanged API reference
+        run: |
+          NETLIFY=true CONTEXT=production LMC_PREVIEW_API_URL=https://fixture.example.ts.net:8443/api npm run build
+          grep -rlF 'https://lmc.louiiuol.dev/api' dist/lmc-ui/browser --include='*.js'
+          if grep -rlF 'https://fixture.example.ts.net:8443/api' dist/lmc-ui/browser --include='*.js'; then
+            echo 'Staging API found in production build'
+            exit 1
+          fi
